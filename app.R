@@ -1,24 +1,4 @@
-# =============================================================================
-#  TrackScope  -  Spotify Audio Analytics Dashboard  (R Shiny)
-# -----------------------------------------------------------------------------
-#  HOW TO RUN
-#    1. Put this file (app.R) and dataset.csv in the SAME folder.
-#    2. Install packages once:
-#         install.packages(c("shiny", "bslib", "plotly", "DT", "dplyr",
-#                            "tidyr", "readr", "stringr", "scales"))
-#    3. Open app.R in RStudio and click "Run App"  (or shiny::runApp()).
-#
-#  DATA: Kaggle "spotify-tracks-dataset" (maharshipandya) - 114,000 track-genre
-#        records, 114 genres, audio features + popularity.
-#
-#  PANELS (they follow the Component 1 plan)
-#    Overview            catalog KPIs, popularity, mood map, top genres/artists
-#    Feature Explorer    correlation matrix (click a cell!) + relationship explorer
-#    Genre Lab           genre ranking, genre DNA radar, data-driven genre map
-#    Popularity Drivers  how much popularity can be explained, sweet spots
-#    Vibe Finder         build-a-vibe playlist + "sound-alike" track discovery
-#    Data                filtered table + CSV download + data notes
-# =============================================================================
+# TrackScope: Spotify audio analytics dashboard (R Shiny)
 
 suppressPackageStartupMessages({
   library(shiny)
