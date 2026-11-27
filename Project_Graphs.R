@@ -1,6 +1,6 @@
 library(tidyverse)
 library(janitor)
-df <- read.csv("C:/Users/VICTUS/Downloads/dataset.csv")
+df <- read.csv("dataset.csv")
 df <- clean_names(df)
 df <- df %>% select(-x)
 view(df)
