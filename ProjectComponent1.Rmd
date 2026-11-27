@@ -1,0 +1,273 @@
+---
+title: "Understanding Spotify Track Audio Features"
+author: "\\large RITAM KUMAR MAITY (Roll No: MDS202626)"
+output:
+  pdf_document:
+    latex_engine: xelatex
+header-includes:
+  - \usepackage{float}
+  - \usepackage{titling}
+  - \setlength{\droptitle}{-3em}
+geometry: margin=0.7in
+fontsize: 10pt
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE,
+                       fig.align = "center", fig.pos = "H",
+                       fig.width = 5.2, fig.height = 2.75)
+```
+
+```{r load-packages, include=FALSE}
+library(tidyverse)
+library(janitor)
+library(knitr)
+library(kableExtra)
+```
+
+```{r load-data, include=FALSE}
+df <- read.csv("dataset.csv")
+df <- clean_names(df)
+df <- df %>% select(-x)
+```
+
+# Introduction
+
+Spotify catalogs each track using a set of audio features computed directly from the music itself, such as danceability, energy, loudness, and acousticness, alongside metadata like popularity and genre. These features let platforms group, recommend, and compare songs without relying purely on manual tagging. This project uses a dataset of 114,000 track records spanning 114 genres, each annotated with its audio features and a popularity score. The goal is to explore how these audio characteristics relate to one another and to track popularity, and to use these findings to design an interactive analytics dashboard for exploring the audio landscape of Spotify's catalog. This component (Component 1) presents an exploratory data analysis (EDA) of the dataset as the foundation for that dashboard.
+
+# Problem Statement
+
+Music platforms and artists often want to understand what makes a track popular and how different audio characteristics relate to each other, but this requires sifting through many features across a large and diverse catalog. Without a structured analysis, it is difficult to see which features move together, which genres tend to perform better, and whether simple attributes like explicit content are associated with popularity. This project aims to explore the given dataset to uncover genuine relationships among audio features and popularity, and to use these findings to propose the design of an analytics dashboard that can present such insights for any slice of the catalog.
+
+# Data Description
+
+The dataset was sourced from Kaggle and contains 114,000 track-genre records (each track may appear once per genre it is tagged under) spanning 114 genres with 1,000 tracks each, describing 20 features per record as summarized below.
+
+```{r var-table}
+var_table <- tribble(
+  ~Variable, ~`Data Type`, ~`Domain / Range`, ~Description,
+  "track_id", "Categorical ID", "114000 rows (some repeated across genres)", "Spotify's unique identifier for the track.",
+  "artists", "Categorical", "Text, semicolon-separated for collaborations", "Name(s) of the performing artist(s).",
+  "album_name", "Categorical", "Text", "Name of the album the track appears on.",
+  "track_name", "Categorical", "Text", "Title of the track.",
+  "popularity", "Integer", "0 to 100 (mean 33.2)", "Spotify's popularity score for the track.",
+  "duration_ms", "Integer", "0 to 5,237,295 ms (mean ~3.8 min)", "Track length in milliseconds.",
+  "explicit", "Binary", "False 91.4%, True 8.6%", "Whether the track is marked explicit.",
+  "danceability", "Numeric", "0 to 0.985 (mean 0.567)", "How suitable the track is for dancing.",
+  "energy", "Numeric", "0 to 1 (mean 0.641)", "Perceptual intensity and activity of the track.",
+  "key", "Integer", "0 to 11 (pitch class)", "The musical key the track is in.",
+  "loudness", "Numeric", "-49.5 to 4.5 dB (mean -8.26)", "Overall loudness of the track in decibels.",
+  "mode", "Binary", "Major 63.8%, Minor 36.2%", "Modality of the track (major or minor).",
+  "speechiness", "Numeric", "0 to 0.965 (mean 0.085)", "Presence of spoken words in the track.",
+  "acousticness", "Numeric", "0 to 0.996 (mean 0.315)", "Confidence measure of whether the track is acoustic.",
+  "instrumentalness", "Numeric", "0 to 1 (mean 0.156)", "Predicts whether a track contains no vocals.",
+  "liveness", "Numeric", "0 to 1 (mean 0.214)", "Detects the presence of a live audience.",
+  "valence", "Numeric", "0 to 0.995 (mean 0.474)", "Musical positiveness conveyed by the track.",
+  "tempo", "Numeric", "0 to 243.4 BPM (mean 122.1)", "Estimated tempo of the track in beats per minute.",
+  "time_signature", "Integer", "0 to 5 (mostly 4)", "Estimated number of beats per bar.",
+  "track_genre", "Categorical", "114 genres (1000 tracks each)", "The genre the track is tagged under."
+)
+
+var_table$Variable <- gsub("_", "_ ", var_table$Variable)
+
+kable(var_table, col.names = c("Variable Name", "Data Type", "Domain / Range", "Description"),
+      booktabs = TRUE, longtable = TRUE) %>%
+  kable_styling(font_size = 7, latex_options = c("hold_position", "repeat_header")) %>%
+  column_spec(1, width = "2.6cm") %>%
+  column_spec(2, width = "1.6cm") %>%
+  column_spec(3, width = "3.6cm") %>%
+  column_spec(4, width = "5.2cm")
+```
+
+# Exploratory Data Analysis
+
+## Univariate Analysis
+
+```{r popularity-dist}
+ggplot(df, aes(x = popularity)) +
+  geom_histogram(binwidth = 5, fill = "blue", color = "white") +
+  labs(title = "Popularity Distribution", x = "Popularity Score", y = "Number of Tracks")
+```
+
+Popularity scores are heavily concentrated near 0, with a long right tail extending toward 100. This indicates that most tracks in the catalog receive little attention, while only a small share reach high popularity.
+
+```{r danceability-dist}
+ggplot(df, aes(x = danceability)) +
+  geom_histogram(bins = 30, fill = "green", color = "white") +
+  labs(title = "Danceability Distribution", x = "Danceability", y = "Number of Tracks")
+```
+
+Danceability is roughly bell-shaped and centered around 0.57, suggesting most tracks have a moderate rhythmic suitability for dancing rather than being extreme in either direction.
+
+```{r energy-dist}
+ggplot(df, aes(x = energy)) +
+  geom_histogram(bins = 30, fill = "forestgreen", color = "white") +
+  labs(title = "Energy Distribution", x = "Energy", y = "Number of Tracks")
+```
+
+Energy is skewed toward higher values, with a mean around 0.64, showing that the catalog leans toward more intense and active-sounding tracks rather than calm ones.
+
+```{r tempo-dist}
+ggplot(df, aes(x = tempo)) +
+  geom_histogram(bins = 30, fill = "purple", color = "white") +
+  labs(title = "Tempo Distribution", x = "Tempo (BPM)", y = "Number of Tracks")
+```
+
+Tempo is centered around 120 BPM with a fairly wide spread, reflecting the mix of slow ballads and fast up-tempo tracks present across the many genres in the catalog.
+
+```{r mode-donut, fig.width=4.5, fig.height=4}
+mode_df <- df %>%
+  mutate(mode_label = ifelse(mode == 1, "Major", "Minor")) %>%
+  count(mode_label) %>%
+  mutate(fraction = n / sum(n),
+         ymax = cumsum(fraction),
+         ymin = c(0, head(ymax, -1)),
+         label_pos = (ymax + ymin) / 2,
+         label = paste0(round(fraction * 100, 1), "%"))
+
+ggplot(mode_df, aes(ymax = ymax, ymin = ymin, xmax = 4, xmin = 3, fill = mode_label)) +
+  geom_rect(color = "white") +
+  geom_text(aes(x = 3.5, y = label_pos, label = label), size = 4.5, fontface = "bold") +
+  coord_polar(theta = "y") +
+  xlim(c(2, 4)) +
+  theme_void() +
+  labs(title = "Track Modality (Major vs Minor)", fill = "Mode") +
+  scale_fill_brewer(palette = "Greens")
+```
+
+Almost two-thirds of tracks are in a major key, with the remaining third in a minor key, showing a clear overall lean toward major-mode music across the catalog.
+
+```{r explicit-pie, fig.width=4.5, fig.height=4}
+exp_df <- df %>%
+  mutate(explicit_label = ifelse(explicit, "Explicit", "Not Explicit")) %>%
+  count(explicit_label) %>%
+  mutate(fraction = n / sum(n),
+         ypos = cumsum(fraction) - fraction / 2,
+         label = paste0(round(fraction * 100, 1), "%"))
+
+ggplot(exp_df, aes(x = "", y = fraction, fill = explicit_label)) +
+  geom_col(width = 1, color = "white") +
+  geom_text(aes(x = 1, y = ypos, label = label), size = 4.5, fontface = "bold") +
+  coord_polar(theta = "y") +
+  theme_void() +
+  labs(title = "Share of Explicit Tracks", fill = "Explicit") +
+  scale_fill_brewer(palette = "Greens")
+```
+
+Only about 8.6% of tracks are marked explicit, meaning the catalog is overwhelmingly made up of non-explicit content.
+
+```{r key-bar}
+ggplot(df, aes(x = factor(key))) +
+  geom_bar(fill = "blue") +
+  labs(title = "Track Count by Musical Key", x = "Key (Pitch Class)", y = "Number of Tracks")
+```
+
+Track counts vary noticeably by musical key, with keys like C (0) and G (7) appearing far more often than less common keys like D-sharp (3), reflecting typical tendencies in popular music composition.
+
+## Bivariate Analysis
+
+```{r energy-vs-loudness, dev="png", dpi=150}
+ggplot(df, aes(x = loudness, y = energy)) +
+  geom_point(alpha = 0.08, color = "forestgreen") +
+  geom_smooth(method = "lm", color = "black", se = FALSE) +
+  labs(title = "Energy vs. Loudness", x = "Loudness (dB)", y = "Energy")
+```
+
+Energy and loudness show a strong positive relationship (correlation of about 0.76): louder tracks are consistently rated as more energetic, which makes intuitive sense as both features capture the intensity of a track.
+
+```{r energy-vs-acousticness, dev="png", dpi=150}
+ggplot(df, aes(x = acousticness, y = energy)) +
+  geom_point(alpha = 0.08, color = "tomato") +
+  geom_smooth(method = "lm", color = "steelblue", se = FALSE) +
+  labs(title = "Energy vs. Acousticness", x = "Acousticness", y = "Energy")
+```
+
+Energy and acousticness show a strong negative relationship (correlation of about -0.73): highly acoustic tracks tend to have much lower energy, consistent with acoustic recordings generally sounding calmer than electronically produced, high-energy tracks.
+
+```{r danceability-vs-valence, dev="png", dpi=150}
+ggplot(df, aes(x = valence, y = danceability)) +
+  geom_point(alpha = 0.08, color = "darkorange") +
+  geom_smooth(method = "lm", color = "black", se = FALSE) +
+  labs(title = "Danceability vs. Valence", x = "Valence (Musical Positiveness)", y = "Danceability")
+```
+
+Danceability and valence are moderately positively correlated (about 0.48), showing that happier-sounding, more positive tracks also tend to be more danceable.
+
+```{r explicit-vs-popularity}
+exp_pop_df <- df %>%
+  mutate(explicit_label = ifelse(explicit, "Explicit", "Not Explicit")) %>%
+  group_by(explicit_label) %>%
+  summarise(avg_popularity = mean(popularity))
+
+ggplot(exp_pop_df, aes(x = explicit_label, y = avg_popularity)) +
+  geom_col(fill = "forestgreen", width = 0.5) +
+  geom_text(aes(label = round(avg_popularity, 1)), vjust = -0.5, size = 4, fontface = "bold") +
+  expand_limits(y = max(exp_pop_df$avg_popularity) * 1.3) +
+  labs(title = "Average Popularity: Explicit vs Non-Explicit Tracks", x = "Track Type", y = "Avg Popularity")
+```
+
+Explicit tracks average a noticeably higher popularity score (about 36.5) than non-explicit tracks (about 32.9), suggesting explicit content is, on average, somewhat more popular on the platform.
+
+```{r top-genres-popularity, fig.width=6, fig.height=4.2}
+genre_pop_df <- df %>%
+  group_by(track_genre) %>%
+  summarise(avg_popularity = mean(popularity)) %>%
+  arrange(desc(avg_popularity)) %>%
+  slice_head(n = 10)
+
+ggplot(genre_pop_df, aes(x = reorder(track_genre, avg_popularity), y = avg_popularity)) +
+  geom_col(fill = "blue") +
+  coord_flip() +
+  labs(title = "Top 10 Genres by Average Popularity", x = NULL, y = "Avg Popularity")
+```
+
+Genre has a substantial effect on popularity: top genres like pop-film and k-pop average popularity scores above 55, while the least popular genres (not shown) average below 15, showing that genre alone explains a large share of the variation in track popularity.
+
+## Multivariate Analysis
+
+```{r energy-loudness-mode, fig.width=6, fig.height=4.2, dev="png", dpi=150}
+ggplot(df, aes(x = loudness, y = energy, color = factor(mode, labels = c("Minor", "Major")))) +
+  geom_point(alpha = 0.08) +
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(title = "Energy vs. Loudness, Split by Mode", x = "Loudness (dB)", y = "Energy", color = "Mode") +
+  scale_color_brewer(palette = "Set1")
+```
+
+The strong energy-loudness relationship holds for both major and minor tracks, with the two trend lines running nearly parallel, indicating that this relationship is consistent regardless of a track's modality.
+
+```{r feature-by-genre, fig.width=6.5, fig.height=3.2}
+feature_genre_df <- df %>%
+  filter(track_genre %in% genre_pop_df$track_genre) %>%
+  group_by(track_genre) %>%
+  summarise(Danceability = mean(danceability), Energy = mean(energy)) %>%
+  pivot_longer(cols = c(Danceability, Energy), names_to = "Feature", values_to = "Value")
+
+ggplot(feature_genre_df, aes(x = track_genre, y = Value, fill = Feature)) +
+  geom_col(position = "dodge") +
+  coord_flip() +
+  labs(title = "Average Danceability and Energy, Top 10 Genres by Popularity", x = NULL, y = "Average Value", fill = "Feature") +
+  scale_fill_manual(values=c("Danceability"="blue","Energy"="red"))
+```
+
+Among the top 10 most popular genres, energy and danceability vary quite differently from one another: genres like grunge score high on energy but comparatively low on danceability, while genres like sad and chill show the opposite pattern, highlighting that popularity is not driven by any single audio feature.
+
+```{r popularity-by-mode-explicit, fig.width=6.5, fig.height=3.8}
+df_box <- df %>% mutate(mode_label = ifelse(mode == 1, "Major", "Minor"),
+                         explicit_label = ifelse(explicit, "Explicit", "Not Explicit"))
+
+ggplot(df_box, aes(x = mode_label, y = popularity, fill = mode_label)) +
+  geom_boxplot(show.legend = FALSE, outlier.shape = NA) +
+  facet_wrap(~ explicit_label) +
+  scale_fill_manual(values = c("Major" = "forestgreen", "Minor" = "grey60")) +
+  labs(title = "Popularity by Mode, Split by Explicit Content", x = NULL, y = "Popularity")
+```
+
+Popularity distributions stay fairly similar between major and minor tracks within both explicit and non-explicit groups, but explicit tracks in both modes sit noticeably higher overall, reinforcing that explicit content, not modality, is the stronger factor associated with popularity here.
+
+# Future Plan about Analytics Dashboard
+
+Building on this exploratory analysis, the next step is to design an interactive analytics dashboard that lets stakeholders filter and explore these audio-feature relationships dynamically, by genre, mode, and explicit status. The dashboard will include an overview panel summarizing catalog-wide averages, a feature-correlation panel highlighting relationships such as energy versus loudness and acousticness, a genre comparison panel ranking genres by popularity and audio profile, and a popularity-drivers panel surfacing factors such as explicit content. This will give stakeholders a practical tool for understanding what characterizes popular tracks across the catalog.
+
+# Conclusion
+
+This exploratory analysis of the Spotify tracks dataset uncovered several genuine, interpretable relationships: energy is strongly tied to both loudness (positively) and acousticness (negatively), danceability and valence move together moderately, and genre has a substantial effect on average popularity, with explicit content also showing a consistent, if smaller, popularity edge.These findings give a solid, data-backed foundation for the planned analytics dashboard, which can be built around genuinely predictive relationships.
