@@ -38,4 +38,4 @@ Put app.R and dataset.csv in the same folder, install the packages once with ins
 
 ## Author
 
-Ritam Maity, M.Sc. Data Science, Chennai Mathematical Institute
+Ritam Kumar Maity, M.Sc. Data Science, Chennai Mathematical Institute
