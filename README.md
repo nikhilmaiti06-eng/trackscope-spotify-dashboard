@@ -1,41 +1,34 @@
-# TrackScope: Spotify Audio Analytics Dashboard
+# TrackScope: Spotify Audio Analytics Dashboard (R Shiny)
 
-An interactive R Shiny dashboard for exploring 114,000 Spotify tracks across 114 genres.
+An interactive dashboard for exploring 114,000 Spotify tracks across 114 genres: how audio features relate to each other, how genres differ, and what (little) sound explains about popularity.
 
-**Live app:** https://ritam8627.shinyapps.io/Trackscope/
+**Live dashboard:** https://ritam8627.shinyapps.io/Trackscope/ (may take 20 to 40 seconds to wake up)
 
-## Key finding
-
-Genre explains about 25% of a track's popularity, while all audio features together explain only about 2.3%. Popularity depends far more on where a track lives than on how it sounds.
+![TrackScope](images/full_ui.jpg)
 
 ## Panels
 
-**Overview:** catalogue KPIs, popularity distribution, energy and valence mood map, top genres and artists.
+| Overview | Feature Explorer |
+|---|---|
+| ![Overview](images/overview.jpg) | ![Features](images/features.jpg) |
+| **Genre Lab** | **Popularity Drivers** |
+| ![Genre](images/genre.jpg) | ![Drivers](images/drivers.jpg) |
+| **Vibe Finder** | **Sound-alike search** |
+| ![Vibe](images/vibe.jpg) | ![Sound-alike](images/soundalike.jpg) |
 
-**Feature Explorer:** clickable correlation matrix, any-vs-any feature relationships, group comparisons.
+Overview shows catalogue KPIs, the popularity distribution, a mood map and top genres and artists. Feature Explorer has a clickable correlation matrix and any-versus-any density plots with trend lines. Genre Lab ranks genres, draws a Genre DNA radar and a data-driven genre map (PCA and k-means). Popularity Drivers compares how much of popularity audio features explain versus genre, with sweet-spot curves and the explicit-content effect. Vibe Finder builds a playlist from mood sliders and finds sound-alikes of any track. A Data tab gives the filtered table and a CSV download.
 
-**Genre Lab:** rank genres by any metric, genre DNA radar charts, genre map (PCA and k-means).
+## Key findings
 
-**Popularity Drivers:** variance explained, sweet-spot curves, explicit-content effect, popularity landscape.
+Sound alone explains about 2% of popularity, while genre explains about 25%. The 114,000 records are about 89,600 unique tracks, since tracks repeat across genres, and around 11% have popularity 0. Energy correlates +0.76 with loudness and -0.74 with acousticness.
 
-**Vibe Finder:** build a playlist from a mood, or find sound-alikes of any track.
+## Reports
 
-**Data:** filtered table with CSV download and data-quality notes.
-
-Global filters: genre, popularity, explicit content, mode, tempo.
-
-## Tech
-
-R, Shiny, bslib, plotly, DT, dplyr, tidyr, readr, stringr, scales
-
-## Data
-
-Kaggle Spotify Tracks Dataset (maharshipandya): 114,000 records, 114 genres, about 89,700 unique tracks.
+- [Component 1: proposal and exploratory analysis](Project_Component1_MDS202626.pdf)
+- [Component 2: dashboard report](Project_Component2_MDS202626.pdf)
 
 ## Run locally
 
-Put app.R and dataset.csv in the same folder, install the packages once with install.packages(c("shiny","bslib","plotly","DT","dplyr","tidyr","readr","stringr","scales")), then open app.R in RStudio and click Run App.
+Keep `app.R` and `dataset.csv` (Kaggle spotify-tracks-dataset by maharshipandya) in the same folder, install `shiny`, `bslib`, `plotly`, `DT`, `dplyr`, `tidyr`, `readr`, `stringr` and `scales`, then run `shiny::runApp()`.
 
-## Author
-
-Ritam Kumar Maity, M.Sc. Data Science, Chennai Mathematical Institute
+Author: Ritam Kumar Maity, M.Sc. Data Science, Chennai Mathematical Institute.
