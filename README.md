@@ -4,7 +4,7 @@ An interactive dashboard for exploring 114,000 Spotify tracks across 114 genres:
 
 **Live dashboard:** https://ritam8627.shinyapps.io/Trackscope/ (may take 20 to 40 seconds to wake up)
 
-**Dataset:** Spotify Tracks Dataset by maharshipandya on Kaggle (114,000 tracks, 114 genres, 21 columns): https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset . The file dataset.csv in this repository is the same data, kept here only so the app can run. For a readable preview with column descriptions, please use the Kaggle page.
+**Dataset:** Spotify Tracks Dataset by maharshipandya on Kaggle (114,000 tracks, 114 genres, 21 columns): https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset. The file dataset.csv in this repository is the same data, kept here only so the app can run. For a readable preview with column descriptions, please use the Kaggle page.
 
 ![TrackScope](images/full_ui.jpg)
 
